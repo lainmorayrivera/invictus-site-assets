@@ -18,6 +18,7 @@ LinkedIn has no public feed for page or personal posts (its API needs an approve
 LinkedIn items are still added by hand in the CMS with Source = LinkedIn."""
 import html, json, os, re, sys, urllib.error, urllib.request
 import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 
 SUBSTACK = "https://donrogers13.substack.com"
 CHANNEL = "UCuUwWma81S5zo2Ya6WTQ8YQ"            # YouTube @DonRogers13
@@ -69,8 +70,50 @@ def youtube():
 
 
 def substack():
-    """The newest 20 posts from Substack's public archive API (the RSS feed has no post IDs). The API pages with a
-    cursor now and rejects `offset`; one page is plenty for an hourly check."""
+    """Substack's archive API (has post IDs and word counts). Substack's bot protection answers 403 to some cloud
+    servers, GitHub's included, so on any error fall back to the RSS feed, which carries the same posts."""
+    try:
+        return substack_api()
+    except Exception as e:
+        print(f"  substack API unavailable ({e}); using the RSS feed")
+        return substack_rss()
+
+
+def substack_rss():
+    """The newest ~20 posts from the RSS feed. RSS has no post ID, so the key is the post slug (dedupe also checks
+    slugs, so a post imported either way is never added twice)."""
+    _, body = fetch(f"{SUBSTACK}/feed")
+    root = ET.fromstring(body)
+    # Posts without a cover get the publication's logo as their enclosure; treat that as "no image".
+    logo = re.search(r"images%2F([0-9a-f-]{36})", root.findtext("channel/image/url") or "")
+    logo = logo.group(1) if logo else None
+    out = []
+    for e in root.findall("channel/item"):
+        url = (e.findtext("link") or "").strip()
+        slug = url.rstrip("/").rsplit("/p/", 1)[-1]
+        text = re.sub(r"<[^>]+>", " ", e.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or "")
+        words = len(text.split())
+        enc = e.find("enclosure")
+        img = enc.get("url") if enc is not None and (enc.get("type") or "").startswith("image") else None
+        if img and logo and logo in img:
+            img = None
+        if img and "/https%3A%2F%2F" in img:     # substackcdn fetch URL -> the original image
+            img = urllib.request.unquote(img.split("/", 7)[-1][img.split("/", 7)[-1].find("https%3A"):])
+        out.append({
+            "source": "substack", "key": f"substack:{slug}", "id": slug, "kind": "article",
+            "title": html.unescape(e.findtext("title") or "").strip(),
+            "date": parsedate_to_datetime(e.findtext("pubDate")).strftime("%Y-%m-%d"),
+            "summary": summary(html.unescape(e.findtext("description") or "")),
+            "url": url, "image": img, "short": False, "paid": False,
+            "minutes": max(1, round(words / WORDS_PER_MINUTE)) if words > 50 else None,
+            "slug": slug,
+        })
+    return out
+
+
+def substack_api():
+    """The newest 20 posts from Substack's public archive API. It pages with a cursor now and rejects `offset`;
+    one page is plenty for an hourly check."""
     out = []
     _, body = fetch(f"{SUBSTACK}/api/v1/archive?sort=new&limit=20")
     page = json.loads(body)
@@ -177,12 +220,14 @@ def main():
         except Exception as e:           # one source being down must not block the other
             failed.append(name)
             print(f"! {name} feed failed: {e}")
-    new = [i for i in found if i["key"] not in have and i["key"] not in SKIP and should_import(i)]
+    new = [i for i in found if i["key"] not in have and i["key"] not in SKIP
+           and not (i["source"] == "substack" and i["slug"] in slugs)   # same post, imported under another key
+           and should_import(i)]
     new.sort(key=lambda i: i["date"])    # oldest first, so the newest ends up newest in the CMS too
 
     for i in new:
         fd = field_data(i)
-        if fd["slug"] in slugs:          # a hand-made item already uses this slug
+        if fd["slug"] in slugs:          # a hand-made video item already uses this slug
             fd["slug"] = f"{fd['slug']}-{i['id'][-6:].lower()}"
         slugs.add(fd["slug"])
         print(("WOULD ADD " if dry else "ADD ") + f"{i['date']} {i['key']} {'(Short) ' if i['short'] else ''}{i['title']}")
