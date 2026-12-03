@@ -1,0 +1,29 @@
+name: Sync Substack and YouTube to Webflow
+
+# Adds Don's new Substack posts and YouTube uploads to the Insights CMS collection (see tools/sync_feeds.py).
+on:
+  schedule:
+    - cron: "17 * * * *"   # hourly
+  workflow_dispatch: {}      # "Run workflow" button for a manual sync
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-feeds
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Add new posts and uploads
+        env:
+          WEBFLOW_TOKEN: ${{ secrets.WEBFLOW_TOKEN }}
+          PUBLISH: ${{ vars.SYNC_PUBLISH || 'live' }}   # repo variable; set to "staged" to review before publishing
+        run: python tools/sync_feeds.py
