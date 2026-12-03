@@ -70,45 +70,68 @@ def youtube():
 
 
 def substack():
-    """Substack's archive API (has post IDs and word counts). Substack's bot protection answers 403 to some cloud
-    servers, GitHub's included, so on any error fall back to the RSS feed, which carries the same posts."""
-    try:
-        return substack_api()
-    except Exception as e:
-        print(f"  substack API unavailable ({e}); using the RSS feed")
-        return substack_rss()
+    """Substack's archive API has post IDs and word counts. Substack's bot protection answers 403 to cloud servers,
+    GitHub's included (the API, the RSS feed and the sitemap all fail there; checked 3 Dec 2026), so fall back to
+    the RSS feed, and then to rss2json.com, a public relay that reads the same public feed for us."""
+    for name, pull in (("API", substack_api), ("RSS feed", substack_rss), ("rss2json relay", substack_relay)):
+        try:
+            posts = pull()
+            if name != "API":
+                print(f"  substack: using the {name}")
+            return posts
+        except Exception as e:
+            print(f"  substack {name} unavailable ({e})")
+    raise RuntimeError("every Substack route failed")
+
+
+def feed_entry(url, title, date, description, content, image, logo):
+    """One post from either RSS route. RSS has no post ID, so the key is the slug (dedupe also checks slugs, so a
+    post imported by any route is never added twice)."""
+    slug = url.rstrip("/").rsplit("/p/", 1)[-1]
+    words = len(re.sub(r"<[^>]+>", " ", content or "").split())
+    if image and logo and logo in image:       # posts without a cover carry the publication logo instead
+        image = None
+    if image and "/https%3A%2F%2F" in image:   # substackcdn fetch URL -> the original image
+        image = urllib.request.unquote(image[image.find("https%3A"):])
+    return {
+        "source": "substack", "key": f"substack:{slug}", "id": slug, "kind": "article",
+        "title": html.unescape(title or "").strip(), "date": date,
+        "summary": summary(html.unescape(description or "")),
+        "url": url, "image": image or None, "short": False, "paid": False,
+        "minutes": max(1, round(words / WORDS_PER_MINUTE)) if words > 50 else None,
+        "slug": slug,
+    }
+
+
+def logo_id(url):
+    m = re.search(r"images%2F([0-9a-f-]{36})", url or "")
+    return m.group(1) if m else None
 
 
 def substack_rss():
-    """The newest ~20 posts from the RSS feed. RSS has no post ID, so the key is the post slug (dedupe also checks
-    slugs, so a post imported either way is never added twice)."""
     _, body = fetch(f"{SUBSTACK}/feed")
     root = ET.fromstring(body)
-    # Posts without a cover get the publication's logo as their enclosure; treat that as "no image".
-    logo = re.search(r"images%2F([0-9a-f-]{36})", root.findtext("channel/image/url") or "")
-    logo = logo.group(1) if logo else None
+    logo = logo_id(root.findtext("channel/image/url"))
     out = []
     for e in root.findall("channel/item"):
-        url = (e.findtext("link") or "").strip()
-        slug = url.rstrip("/").rsplit("/p/", 1)[-1]
-        text = re.sub(r"<[^>]+>", " ", e.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or "")
-        words = len(text.split())
         enc = e.find("enclosure")
         img = enc.get("url") if enc is not None and (enc.get("type") or "").startswith("image") else None
-        if img and logo and logo in img:
-            img = None
-        if img and "/https%3A%2F%2F" in img:     # substackcdn fetch URL -> the original image
-            img = urllib.request.unquote(img.split("/", 7)[-1][img.split("/", 7)[-1].find("https%3A"):])
-        out.append({
-            "source": "substack", "key": f"substack:{slug}", "id": slug, "kind": "article",
-            "title": html.unescape(e.findtext("title") or "").strip(),
-            "date": parsedate_to_datetime(e.findtext("pubDate")).strftime("%Y-%m-%d"),
-            "summary": summary(html.unescape(e.findtext("description") or "")),
-            "url": url, "image": img, "short": False, "paid": False,
-            "minutes": max(1, round(words / WORDS_PER_MINUTE)) if words > 50 else None,
-            "slug": slug,
-        })
+        out.append(feed_entry(
+            (e.findtext("link") or "").strip(), e.findtext("title"),
+            parsedate_to_datetime(e.findtext("pubDate")).strftime("%Y-%m-%d"), e.findtext("description"),
+            e.findtext("{http://purl.org/rss/1.0/modules/content/}encoded"), img, logo))
     return out
+
+
+def substack_relay():
+    _, body = fetch("https://api.rss2json.com/v1/api.json?rss_url=" + urllib.request.quote(f"{SUBSTACK}/feed", safe=""))
+    data = json.loads(body)
+    if data.get("status") != "ok":
+        raise RuntimeError(data.get("message") or "relay error")
+    logo = logo_id((data.get("feed") or {}).get("image"))
+    return [feed_entry(i["link"], i.get("title"), (i.get("pubDate") or "")[:10], i.get("description"),
+                       i.get("content"), (i.get("enclosure") or {}).get("link") or i.get("thumbnail"), logo)
+            for i in data.get("items", [])]
 
 
 def substack_api():
