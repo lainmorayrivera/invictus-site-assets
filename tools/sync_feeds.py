@@ -167,7 +167,18 @@ def should_import(item):
     """Decide whether a new upload or post belongs on the website.
     `item` has: source ("substack"/"youtube"), kind, title, date, summary, short (YouTube Shorts), paid (Substack
     posts not open to everyone), minutes, url. Return True to add it to the Insights collection."""
-    # TODO(human)
+    title = (item["title"] or "").strip()
+    if not title:
+        return False
+    # A title that is only a date (e.g. "12/3/2026", "Dec 3, 2026") gives a card nothing to say; the 3 Nov import
+    # left out a Short like this by hand.
+    if re.fullmatch(r"(?i)[\d\s/.,\-]*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?)?[\d\s/.,\-]*",
+                    title) and re.search(r"\d", title):
+        return False
+    # Paid posts would send visitors from the site straight into a paywall.
+    if item["paid"]:
+        return False
+    # Shorts stay: the first import kept the titled ones, and the archive's video filter shows them.
     return True
 
 
