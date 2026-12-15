@@ -863,6 +863,11 @@ p, li, figcaption { text-wrap: pretty; }
   .solution_nexus-item, .solution_nexus-letter { transition: none; }
 }
 @media (max-width: 767px) { .solution_alliance[data-brand="b"] .alliance_nexus-card { padding: 1.5rem 1.25rem 1rem; } }
+/* D.R.E.A.M. strip: the NEXUS list on a light section (no alliance card around it). */
+#athlete-strategy .solution_nexus { --ally-accent: #D1A933; --ally-line-end: #D1A933; --ally-letter-ink: #08182C; max-width: 30rem; margin-bottom: 2rem; }
+#athlete-strategy .solution_nexus-item { color: #1E2531; border-bottom-color: rgba(30, 37, 49, .1); }
+#athlete-strategy .solution_nexus-letter { box-shadow: 0 0 0 5px #FBFAF7; }
+@media (hover: hover) { #athlete-strategy .solution_nexus-item:hover .solution_nexus-letter { box-shadow: 0 0 0 5px #FBFAF7, 0 0 0 9px rgba(209, 169, 51, .3); } }
 
 /* Footer credits: the copyright, the photo credit and the site credit each on their own line. The legal links and
    Back to top line up with the first line. */
@@ -2133,7 +2138,9 @@ html.panels-pending main > :has(> .section_cta-billboard) { display: block; }
 @media (min-width: 1280px) {
   .subnav_list.is-tight { column-gap: .125rem; }
   .subnav_list.is-tight .subnav_link { padding-left: .55rem; padding-right: .55rem; }
+  .subnav_list.is-wrap { flex-wrap: wrap; justify-content: center; row-gap: .375rem; max-width: 75%; margin-left: auto; margin-right: auto; -webkit-mask-image: none; mask-image: none; }
 }
+html:has(.subnav_list.is-wrap) { scroll-padding-top: 13rem; }
 /* Nav dropdown: a sub-section (Talent Activation under Talent & Workforce) sits indented under its tab. */
 .navbar_drop-sub > .navbar_drop-link { padding-left: 1.75rem; font-weight: 500; font-size: .875rem; }
 .navbar_drop-sub > .navbar_drop-link::before { content: "\21B3\00a0"; content: "\21B3\00a0" / ""; opacity: .6; }
