@@ -1940,14 +1940,14 @@ main section:not([class*="background-color-"]):not(.section_header-media):not(.s
 /* The 12 offerings: reuse .solution_help-item cards, laid out as a 1 / 2 / 3 column grid.
    (The base .solution_help grid and the 5-item :has() rules do not apply to 12 items.) */
 .km_offerings { margin-top: clamp(2.5rem, 2rem + 2vw, 4rem); }
-#knowledge-management .solution_help.is-offerings {
+.solution_help.is-offerings {
   display: grid; grid-template-columns: 1fr; gap: clamp(1rem, .6rem + 1vw, 1.5rem);
   list-style: none; margin: 0; padding: 0;
 }
-@media (min-width: 700px)  { #knowledge-management .solution_help.is-offerings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { #knowledge-management .solution_help.is-offerings { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-#knowledge-management .solution_help.is-offerings > .solution_help-item { grid-column: auto; height: 100%; }
-#knowledge-management .solution_help.is-offerings > .solution_help-item > h4 { min-height: 0; margin-top: 0; }
+@media (min-width: 700px)  { .solution_help.is-offerings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .solution_help.is-offerings { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.solution_help.is-offerings > .solution_help-item { grid-column: auto; height: 100%; }
+.solution_help.is-offerings > .solution_help-item > h4 { min-height: 0; margin-top: 0; }
 
 /* Curriculum portfolio */
 .km_portfolio { margin-top: clamp(3.5rem, 3rem + 3vw, 6rem); scroll-margin-top: 6rem; }
@@ -2807,3 +2807,11 @@ main:focus { outline: 0; }
 @media (min-width: 768px) {
   .advisors-rotator .solutions-rotator_tabs, .advisors-rotator .solutions-rotator_tabs.has-more { flex-wrap: wrap; overflow-x: visible; row-gap: .25rem; -webkit-mask-image: none; mask-image: none; }
 }
+
+/* Solutions additions (15 Dec 2026): Change Enablement, NextGen Athlete D.R.E.A.M Strategy, and Talent Activation inside
+   Talent & Workforce. Sub-sections reuse .advisory-more (label, lede, cards); .is-offerings cards now work in any section. */
+.advisory-more_copy { max-width: 46rem; }
+.advisory-more_copy p + p { margin-top: 1rem; }
+.advisory-more + .offer_cta, .solution_help + .offer_cta { margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
+.advisory-more_copy + .offer_cta { margin-top: clamp(1.25rem, 1rem + 1vw, 2rem); }
+.solution_intro-text .solution_label + p + p { margin-top: 1rem; }
