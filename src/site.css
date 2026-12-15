@@ -2127,7 +2127,17 @@ html.panels-pending main > :has(> .section_cta-billboard) { display: block; }
   .subnav_list.is-tight { column-gap: .25rem; }
   .subnav_list.is-tight .subnav_link { padding-left: .65rem; padding-right: .65rem; font-size: .8125rem; }
   .subnav_list.is-tight .subnav_icon { display: none; }
+  /* 15 Dec 2026 (review H2): six Solutions tabs fit on one line from 1280 px. */
+  .subnav_list.is-tight .subnav_link { letter-spacing: 0; white-space: nowrap; }
 }
+@media (min-width: 1280px) {
+  .subnav_list.is-tight { column-gap: .125rem; }
+  .subnav_list.is-tight .subnav_link { padding-left: .55rem; padding-right: .55rem; }
+}
+/* Nav dropdown: a sub-section (Talent Activation under Talent & Workforce) sits indented under its tab. */
+.navbar_drop-sub > .navbar_drop-link { padding-left: 1.75rem; font-weight: 500; font-size: .875rem; }
+.navbar_drop-sub > .navbar_drop-link::before { content: "\21B3\00a0"; content: "\21B3\00a0" / ""; opacity: .6; }
+@media (max-width: 991px) { .navbar_drop-sub > .navbar_drop-link { padding-left: 1.5rem; font-size: 1rem; } }
 @media (forced-colors: active) {
   .section_subnav .subnav_link[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; outline: 2px solid CanvasText; }
 }
