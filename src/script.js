@@ -818,10 +818,19 @@ window.__invictusReady = true;
       });
     }
     var cards = document.querySelectorAll('[data-topic]');
+    // Fields marked data-show-topic="keynote" (event date, audience size) show only for
+    // that topic; hidden ones are disabled so they are neither required nor sent.
+    var extras = cform.querySelectorAll('[data-show-topic]');
     function pick(v) {
       sel.value = v;
       Array.prototype.forEach.call(cards, function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-topic') === v)); });
+      Array.prototype.forEach.call(extras, function (x) {
+        var on = x.getAttribute('data-show-topic').split(' ').indexOf(v) > -1;
+        x.style.display = on ? '' : 'none';
+        Array.prototype.forEach.call(x.querySelectorAll('input,select,textarea'), function (f) { f.disabled = !on; });
+      });
     }
+    pick(sel.value);
     Array.prototype.forEach.call(cards, function (c) {
       c.addEventListener('click', function () { pick(c.getAttribute('data-topic')); cform.querySelector('textarea').focus(); });
     });
@@ -2274,6 +2283,24 @@ window.__invictusReady = true;
   order.setAttribute('aria-label', 'Order the book on Amazon (opens in a new tab)');
   order.innerHTML = '<span class="nav-order_long" aria-hidden="true">Order the book</span><span class="nav-order_short" aria-hidden="true">Order</span>';
   bar.insertBefore(order, menuBtn || null);
+})();
+
+/* Menu: "Speaking" (Don's note, 23 Dec 2026: booking Don should not be buried). Added after The Book in the
+   shared link list, so it shows in the desktop bar and in the phone menu alike. */
+(function () {
+  'use strict';
+  var list = document.querySelector('.navbar_component .navbar_link-list');
+  if (!list || list.querySelector('a[href="/speaking"]')) return;
+  var book = list.querySelector('a[href="/book"]');
+  var li = document.createElement('li');
+  li.className = 'navbar_link-item';
+  var a = document.createElement('a');
+  a.className = 'navbar_link'; a.href = '/speaking';
+  a.innerHTML = 'Speaking<span aria-hidden="true" class="navbar_link-arrow">→</span>';
+  if (/^\/speaking\/?$/.test(location.pathname)) { a.setAttribute('aria-current', 'page'); a.classList.add('w--current'); }
+  li.appendChild(a);
+  var after = book ? book.parentNode : null;
+  list.insertBefore(li, after ? after.nextSibling : list.firstChild);
 })();
 
 /* Sub-views (29 Oct 2026): the two longest Solutions panels show one part at a time, so Solutions reads evenly.
