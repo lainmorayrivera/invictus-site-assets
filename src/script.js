@@ -931,7 +931,7 @@ window.__invictusReady = true;
   };
   // Closing CTA band per page.
   // No photos with signage or lettering: it competes with the heading.
-  var BAND = { home: 'pediment', book: 'nyseBw', solutions: 'towersCloudy', about: 'manhattanWater', education: 'federalHall', insights: 'glassTower', 'why-invictus': 'skyline' };
+  var BAND = { home: 'pediment', book: 'nyseBw', solutions: 'towersCloudy', about: 'manhattanWater', education: 'federalHall', insights: 'glassTower', 'why-invictus': 'skyline', speaking: 'night' };
   var POOL = Object.keys(P);
   // Webflow's responsive copies (29 Oct review, FB-2): every pool file has -p-500/800/1080 (and -p-1600 for the 2000
   // masters), checked against the CDN; only those widths below the master's are offered, plus the master itself.
@@ -2270,37 +2270,44 @@ window.__invictusReady = true;
   });
 })();
 
-/* Menu bar: "Order the book" (Don's note, 22 Oct 2026). A gold pill in the bar itself, so it shows at every width:
-   after the Contact pill on desktop, and between the logo and the Menu button on phones (the links fold away there). */
+/* Menu bar pills (Don's notes, 22 Oct and 23 Dec 2026): "Order the Book" (gold, Amazon) and "Book Don" (to /speaking)
+   sit in the bar itself, so they show at every width: after the Contact Us pill on desktop, and between the logo and
+   the Menu button on phones (the links fold away there). Each has a short label for tight widths. */
 (function () {
   'use strict';
   var bar = document.querySelector('.navbar_component .navbar_container');
   if (!bar || bar.querySelector('.nav-order')) return;
   var menuBtn = bar.querySelector(':scope > .navbar_menu-button');
-  var order = document.createElement('a');
-  order.className = 'nav-order';
-  order.href = 'https://a.co/d/08g6fGrb'; order.target = '_blank'; order.rel = 'noopener';
-  order.setAttribute('aria-label', 'Order the book on Amazon (opens in a new tab)');
-  order.innerHTML = '<span class="nav-order_long" aria-hidden="true">Order the book</span><span class="nav-order_short" aria-hidden="true">Order</span>';
-  bar.insertBefore(order, menuBtn || null);
+  function pill(cls, href, label, long, short) {
+    var a = document.createElement('a');
+    a.className = cls; a.href = href;
+    a.setAttribute('aria-label', label);
+    a.innerHTML = '<span class="nav-order_long" aria-hidden="true">' + long + '</span><span class="nav-order_short" aria-hidden="true">' + short + '</span>';
+    bar.insertBefore(a, menuBtn || null);
+    return a;
+  }
+  var order = pill('nav-order', 'https://a.co/d/08g6fGrb', 'Order the Book on Amazon (opens in a new tab)', 'Order the Book', 'Order');
+  order.target = '_blank'; order.rel = 'noopener';
+  var don = pill('nav-order is-book-don', '/speaking', 'Book Don to speak', 'Book Don', 'Book Don');
+  if (/^\/speaking\/?$/.test(location.pathname)) don.setAttribute('aria-current', 'page');
 })();
 
-/* Menu: "Speaking" (Don's note, 23 Dec 2026: booking Don should not be buried). Added after The Book in the
-   shared link list, so it shows in the desktop bar and in the phone menu alike. */
+/* Menu labels with a short form for the desktop bar at tight widths (the phone menu always shows them in full):
+   "Speaking Engagements" -> "Speaking", "Contact Us" -> "Contact". The tail goes in .navbar_link-suffix. */
 (function () {
   'use strict';
   var list = document.querySelector('.navbar_component .navbar_link-list');
-  if (!list || list.querySelector('a[href="/speaking"]')) return;
-  var book = list.querySelector('a[href="/book"]');
-  var li = document.createElement('li');
-  li.className = 'navbar_link-item';
-  var a = document.createElement('a');
-  a.className = 'navbar_link'; a.href = '/speaking';
-  a.innerHTML = 'Speaking<span aria-hidden="true" class="navbar_link-arrow">→</span>';
-  if (/^\/speaking\/?$/.test(location.pathname)) { a.setAttribute('aria-current', 'page'); a.classList.add('w--current'); }
-  li.appendChild(a);
-  var after = book ? book.parentNode : null;
-  list.insertBefore(li, after ? after.nextSibling : list.firstChild);
+  if (!list) return;
+  [['a[href="/speaking"]', 'Speaking', ' Engagements'], ['a[href="/contact"]', 'Contact', ' Us']].forEach(function (r) {
+    var a = list.querySelector(r[0]);
+    if (!a || a.querySelector('.navbar_link-suffix')) return;
+    var t = a.firstChild;
+    if (!t || t.nodeType !== 3 || t.nodeValue.indexOf(r[1] + r[2]) !== 0) return;
+    t.nodeValue = r[1];
+    var s = document.createElement('span');
+    s.className = 'navbar_link-suffix'; s.textContent = r[2];
+    a.insertBefore(s, t.nextSibling);
+  });
 })();
 
 /* Sub-views (29 Oct 2026): the two longest Solutions panels show one part at a time, so Solutions reads evenly.
