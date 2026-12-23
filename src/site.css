@@ -2910,9 +2910,31 @@ main:focus { outline: 0; }
 }
 @media (max-width: 479px) { .nav-order.is-book-don { display: none; } }   /* phones: Book Don is in the menu, under The Book */
 @media (min-width: 992px) { .nav-order.is-book-don { margin-left: -.5rem; } }   /* the bar's column gap already spaces it */
-/* Tight desktop widths: short labels ("Solutions", "Speaking", "Contact", "Order"). Full labels from 1440 px. */
+/* Fit (measured 23 Dec 2026). The bar sits in .container-large (1280 px), and the full labels need about 1650 px.
+   - 992-1099: Book Don hidden (Speaking is in the list) and Home hidden (the logo links home).
+   - 1100-1199: Book Don hidden.
+   - 1200-1439: the compact sizes from 992-1199, so all three pills fit.
+   - 1440-1799: short labels at the normal sizes.
+   - 1800 and up: full labels, with the bar widened to 1680 px. */
 @media (min-width: 992px) and (max-width: 1439px) {
   .navbar_link-prefix, .navbar_link-suffix { display: none; }
   .nav-order_long { display: none; }
   .nav-order_short { display: inline; }
 }
+@media (min-width: 992px) and (max-width: 1199px) { .nav-order.is-book-don { display: none; } }
+@media (min-width: 992px) and (max-width: 1099px) { .navbar_link-list > li:has(> a[href="/"]) { display: none; } }
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .navbar_container { column-gap: .75rem; }
+  .navbar_container .navbar_logo { width: 7.5rem; }
+  .navbar_link-list { column-gap: .25rem; }
+  .navbar_link { font-size: .78125rem; letter-spacing: 0; padding-left: .2rem; padding-right: .1rem; }
+  .navbar_link.is-cta { padding-left: .7rem; padding-right: .7rem; }
+  .navbar_drop-toggle { width: 14px; }
+  .nav-order { padding: 0 .8rem; font-size: .78125rem; }
+}
+@media (min-width: 1440px) and (max-width: 1799px) {
+  .navbar_link-prefix, .navbar_link-suffix { display: none; }
+  .nav-order_long { display: none; }
+  .nav-order_short { display: inline; }
+}
+@media (min-width: 1800px) { .navbar_component .container-large { max-width: 1680px; } }

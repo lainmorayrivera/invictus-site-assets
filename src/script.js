@@ -2305,7 +2305,8 @@ window.__invictusReady = true;
     if (!t || t.nodeType !== 3 || t.nodeValue.indexOf(r[1] + r[2]) !== 0) return;
     t.nodeValue = r[1];
     var s = document.createElement('span');
-    s.className = 'navbar_link-suffix'; s.textContent = r[2];
+    // The link is a flex box, which drops a plain leading space: use a no-break space.
+    s.className = 'navbar_link-suffix'; s.textContent = r[2].replace(' ', '\u00a0');
     a.insertBefore(s, t.nextSibling);
   });
 })();
