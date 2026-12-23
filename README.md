@@ -25,7 +25,7 @@ Footer code (before `</body>`):
 ```
 
 ## Releasing a change
-1. Edit `prototype/modules/fig-*.css`, `fig-shared.css`, `prototype/script.js` or `src/site.css`.
+1. Edit `prototype/modules/fig-*.css`, `fig-shared.css`, `src/script.js` or `src/site.css`. (`src/script.js` lived at `prototype/script.js`, outside git, until 23 Dec 2026; older notes use that path.)
 2. From the project root, run `python site-assets/build.py`. It rebuilds the combined CSS and minifies both files into `site-assets/dist/`.
 3. Commit, then tag the next version: `git tag v1.0.8 && git push && git push --tags`.
 4. In Webflow, change the version in every line (e.g. `@v1.0.7` to `@v1.0.8`) and publish.
