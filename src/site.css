@@ -2869,3 +2869,33 @@ main:focus { outline: 0; }
 .advisory-more + .offer_cta, .solution_help + .offer_cta { margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.5rem); }
 .advisory-more_copy + .offer_cta { margin-top: clamp(1.25rem, 1rem + 1vw, 2rem); }
 .solution_intro-text .solution_label + p + p { margin-top: 1rem; }
+
+/* ===== 23 Dec 2026 (site review): contrast, phone tabs, narrow screens. ===== */
+/* Form fields and Contact topic cards: edges at 3:1 or better (were 1.65:1 and 1.31:1, WCAG 1.4.11). */
+.form_input, .form_input._w-input { border-color: rgba(15, 42, 74, .55); }
+.form_input:hover, .form_input._w-input:hover { border-color: rgba(15, 42, 74, .8); }
+.form_input:focus, .form_input._w-input:focus { border-color: #0F2A4A; }
+.contact_topic { border-color: rgba(15, 42, 74, .55); }
+.form_checkbox-input { border-color: rgba(15, 42, 74, .55); }
+/* Selected tab: a dark-gold underline as well as the tint, so it does not rest on a faint colour change alone. */
+.section_subnav .subnav_link[aria-selected="true"], .subnav_link.is-current { box-shadow: inset 0 -3px 0 #85660A; }
+@media (forced-colors: active) { .section_subnav .subnav_link[aria-selected="true"] { border-bottom: 3px solid Highlight; } }
+/* Short tab names exist only for the phone grid below. */
+.subnav_label-short { display: none; }
+/* Phones: up to four tabs with short names sit in a 2x2 grid, all visible, instead of a strip that showed one. */
+@media (max-width: 767px) {
+  .subnav_list.has-short { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .375rem; overflow: visible;
+    -webkit-mask-image: none; mask-image: none; scroll-snap-type: none; }
+  .subnav_list.has-short > li { min-width: 0; }
+  .subnav_list.has-short .subnav_link { justify-content: center; text-align: center; white-space: normal; width: 100%;
+    padding-left: .5rem; padding-right: .5rem; font-size: .8125rem; line-height: 1.2; }
+  .subnav_list.has-short .subnav_icon { display: none; }
+  .subnav_list.has-short .subnav_label-full { display: none; }
+  .subnav_list.has-short .subnav_label-short { display: inline; }
+}
+/* Under 360 px the navbar needed 346 px and every page scrolled sideways: shrink the logo and the gaps. */
+@media (max-width: 359px) {
+  .navbar_container { padding-left: 0; padding-right: 0; }   /* .padding-global around it already gives 16 px a side */
+  .navbar_logo-link img, .navbar_logo { max-width: 120px; height: auto; }
+  .nav-order { padding: 0 .75rem; margin-right: .375rem; }
+}
